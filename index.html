@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Password Manager</title>
+<style>
+body { font-family: Arial; padding: 20px; max-width: 600px; margin: auto; }
+input, button { width: 100%; padding: 10px; margin: 5px 0; }
+.box { border: 1px solid #ccc; padding: 15px; border-radius: 10px; margin-top: 20px; }
+table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+th, td { border: 1px solid #ccc; padding: 10px; text-align: left; }
+button.delete { background: red; color: white; }
+button.clear { background: black; color: white; }
+</style>
+</head>
+<body>
+
+<h2>Password Manager</h2>
+
+<div id="lockScreen" class="box">
+  <h3>Enter Master Password</h3>
+  <input id="masterInput" type="password" placeholder="Master Password">
+  <button onclick="unlock()">Unlock</button>
+</div>
+
+<div id="app" style="display:none;">
+  <div class="box">
+    <input id="site" placeholder="Website/App">
+    <input id="user" placeholder="Username">
+    <input id="pass" placeholder="Password">
+    <button onclick="save()">Save Password</button>
+  </div>
+
+  <div class="box">
+    <h3>Saved Passwords</h3>
+    <table id="table">
+      <tr><th>Site</th><th>User</th><th>Password</th><th>Action</th></tr>
+    </table>
+    <button class="clear" onclick="clearAll()">Clear All Passwords</button>
+  </div>
+</div>
+
+<script>
+const MASTER_PASSWORD = "1234";
+
+function unlock() {
+  let m = document.getElementById("masterInput").value;
+  if (m === MASTER_PASSWORD) {
+    document.getElementById("lockScreen").style.display = "none";
+    document.getElementById("app").style.display = "block";
+    load();
+  } else {
+    alert("Wrong password!");
+  }
+}
+
+function save() {
+  let site = document.getElementById("site").value;
+  let user = document.getElementById("user").value;
+  let pass = document.getElementById("pass").value;
+
+  let data = JSON.parse(localStorage.getItem("vault") || "[]");
+  data.push({site, user, pass});
+  localStorage.setItem("vault", JSON.stringify(data));
+  load();
+}
+
+function load() {
+  let data = JSON.parse(localStorage.getItem("vault") || "[]");
+  let table = document.getElementById("table");
+  table.innerHTML = `<tr><th>Site</th><th>User</th><th>Password</th><th>Action</th></tr>`;
+
+  data.forEach((item, i) => {
+    table.innerHTML += `
+      <tr>
+        <td>${item.site}</td>
+        <td>${item.user}</td>
+        <td>${item.pass}</td>
+        <td><button class="delete" onclick="deleteEntry(${i})">Delete</button></td>
+      </tr>
+    `;
+  });
+}
+
+function deleteEntry(index) {
+  let data = JSON.parse(localStorage.getItem("vault") || "[]");
+  data.splice(index, 1);
+  localStorage.setItem("vault", JSON.stringify(data));
+  load();
+}
+
+function clearAll() {
+  if (confirm("Are you sure? This will delete everything.")) {
+    localStorage.removeItem("vault");
+    load();
+  }
+}
+</script>
+
+</body>
+</html>
